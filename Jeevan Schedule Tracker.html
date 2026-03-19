@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Jeev.OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d14;--bg2:#13131e;--bg3:#1c1c2a;--bg4:#242436;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#eeedf5;--t2:#9896aa;--t3:#55546a;
+  --purple:#7c5cfc;--purple2:#a78bfa;
+  --green:#22d3a0;--amber:#f59e0b;--red:#f87171;--blue:#60a5fa;--pink:#f472b6;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;overflow:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh}
+.sidebar{width:200px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0;gap:10px}
+.page-title{font-size:17px;font-weight:700;letter-spacing:-0.01em}
+.page-sub{font-size:11px;color:var(--t2);margin-top:1px}
+.clock-pill{background:var(--bg3);border:1px solid var(--border2);border-radius:14px;padding:4px 11px;font-size:13px;font-weight:700;color:var(--purple2);white-space:nowrap}
+.content{flex:1;overflow-y:auto;padding:14px 16px}
+
+/* ── SIDEBAR ── */
+.brand{padding:16px 14px 12px;border-bottom:1px solid var(--border)}
+.brand-name{font-size:16px;font-weight:800}
+.brand-sub{font-size:10px;color:var(--t3);margin-top:2px}
+.nav{flex:1;overflow-y:auto;padding:8px}
+.ns{font-size:10px;font-weight:600;letter-spacing:0.09em;color:var(--t3);text-transform:uppercase;padding:8px 8px 3px}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 8px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:12px;transition:all 0.15s;margin-bottom:1px;user-select:none}
+.ni:hover{background:var(--bg3);color:var(--text)}
+.ni.on{background:rgba(124,92,252,0.15);color:var(--purple2);font-weight:500}
+.nd{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.streak-box{margin:8px;padding:10px;background:rgba(124,92,252,0.1);border:1px solid rgba(124,92,252,0.2);border-radius:10px;flex-shrink:0}
+.streak-n{font-size:20px;font-weight:800;color:var(--purple2)}
+.streak-l{font-size:10px;color:var(--t3)}
+.hmenu{display:none;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:7px 9px;cursor:pointer;color:var(--t2);font-size:15px}
+
+/* ── VIEWS ── */
+.view{display:none}.view.on{display:block}
+
+/* ── COMPONENTS ── */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.sec{font-size:10px;font-weight:600;letter-spacing:0.09em;color:var(--t3);text-transform:uppercase;margin:16px 0 7px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px}
+.sn{font-size:20px;font-weight:800;color:var(--text)}
+.sl{font-size:10px;color:var(--t3);margin-top:2px}
+.bar{height:4px;background:var(--border);border-radius:2px;margin-top:8px;overflow:hidden}
+.bf{height:100%;border-radius:2px;transition:width 0.4s}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
+.bg{background:rgba(34,211,160,0.12);color:var(--green)}
+.bp{background:rgba(124,92,252,0.12);color:var(--purple2)}
+.ba{background:rgba(245,158,11,0.12);color:var(--amber)}
+.bb{background:rgba(96,165,250,0.12);color:var(--blue)}
+.br{background:rgba(248,113,113,0.12);color:var(--red)}
+
+/* ── NOW CARD ── */
+.now{background:linear-gradient(135deg,rgba(124,92,252,0.18),rgba(167,139,250,0.05));border:1px solid rgba(124,92,252,0.3);border-radius:14px;padding:16px;margin-bottom:14px}
+.now-lbl{font-size:10px;color:var(--purple2);text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:5px}
+.now-title{font-size:16px;font-weight:800;margin-bottom:3px}
+.now-desc{font-size:12px;color:var(--t2);margin-bottom:8px;line-height:1.5}
+.tags{display:flex;gap:5px;flex-wrap:wrap}
+
+/* ── TASKS ── */
+.task{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;margin-bottom:6px;transition:border-color 0.15s}
+.task.cur{border-color:rgba(124,92,252,0.4);background:rgba(124,92,252,0.04)}
+.task.done{opacity:0.38}
+.task.done .tt{text-decoration:line-through;color:var(--t3)}
+.task.skip{opacity:0.32;border-style:dashed}
+.chk{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border2);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;transition:all 0.15s;user-select:none}
+.task.done .chk{background:var(--green);border-color:var(--green);color:#000}
+.task.skip .chk{background:var(--amber);border-color:var(--amber);color:#000}
+.tb{flex:1;min-width:0}
+.tt{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.td{font-size:11px;color:var(--t3);line-height:1.4;margin-bottom:3px}
+.tres{font-size:11px;color:var(--purple2);display:block;margin-bottom:3px}
+.ttime{font-size:10px;color:var(--t3);flex-shrink:0;white-space:nowrap;margin-top:2px}
+.tbtns{display:flex;gap:5px;margin-top:5px}
+.tbtn{font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid var(--border2);background:transparent;color:var(--t2);cursor:pointer}
+.tbtn:hover{background:var(--bg3);color:var(--text)}
+.tbtn.skip-btn{color:var(--amber);border-color:rgba(245,158,11,0.3)}
+
+/* ── INPUTS ── */
+input,select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:inherit;font-size:13px;padding:9px 12px;width:100%;outline:none;transition:border 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{padding:9px 16px;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity 0.15s}
+.btn:hover{opacity:0.85}
+.btn-p{background:var(--purple);color:#fff}
+.btn-g{background:var(--green);color:#000}
+.btn-r{background:var(--red);color:#000}
+.btn-s{background:transparent;border:1px solid var(--border2);color:var(--t2)}
+.btn-s:hover{background:var(--bg3);color:var(--text)}
+
+/* ── CHAT ── */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 130px)}
+.chat-msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px}
+.msg{max-width:88%;padding:10px 13px;border-radius:12px;font-size:13px;line-height:1.6}
+.msg.ai{background:var(--bg3);border:1px solid var(--border);align-self:flex-start;border-radius:4px 12px 12px 12px}
+.msg.user{background:rgba(124,92,252,0.2);border:1px solid rgba(124,92,252,0.3);align-self:flex-end;border-radius:12px 4px 12px 12px}
+.ai-lbl{font-size:9px;color:var(--purple2);font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px}
+.qrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.qbtn{font-size:11px;padding:5px 10px;border-radius:14px;border:1px solid var(--border2);background:transparent;color:var(--t2);cursor:pointer}
+.qbtn:hover{background:var(--bg3);color:var(--text)}
+.cin-row{display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--border)}
+.cin{flex:1;resize:none;min-height:40px;max-height:110px}
+.csend{background:var(--purple);border:none;border-radius:8px;color:#fff;padding:10px 13px;font-size:15px;cursor:pointer;align-self:flex-end;flex-shrink:0}
+
+/* ── LOG ROWS ── */
+.logrow{display:flex;justify-content:space-between;align-items:center;padding:9px 11px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-bottom:5px;gap:8px}
+.logrow-l{font-size:12px;color:var(--t2)}
+.logrow-sub{font-size:10px;color:var(--t3);margin-top:1px}
+.inc-amt{font-size:13px;font-weight:600;color:var(--green)}
+.exp-amt{font-size:13px;font-weight:600;color:var(--red)}
+.delbtn{background:none;border:none;color:var(--t3);cursor:pointer;font-size:13px;padding:2px 5px;flex-shrink:0}
+.delbtn:hover{color:var(--red)}
+
+/* ── DIARY ── */
+.diary-entry{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px}
+.entry-date{font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.corrected-box{background:rgba(34,211,160,0.06);border:1px solid rgba(34,211,160,0.22);border-radius:10px;padding:12px;margin-top:10px;display:none}
+.fix-item{font-size:11px;color:var(--t2);padding:3px 0;border-bottom:1px solid rgba(34,211,160,0.1);display:flex;gap:7px}
+.fix-item:last-child{border-bottom:none}
+
+/* ── ALARM POPUP ── */
+.alarm-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:500;align-items:center;justify-content:center;padding:16px}
+.alarm-overlay.show{display:flex}
+.alarm-box{background:var(--bg2);border:1px solid rgba(124,92,252,0.4);border-radius:18px;padding:22px 20px;max-width:340px;width:100%;text-align:center}
+.alarm-icon{font-size:32px;margin-bottom:10px}
+.alarm-time{font-size:10px;color:var(--purple2);text-transform:uppercase;letter-spacing:0.09em;font-weight:600;margin-bottom:6px}
+.alarm-title{font-size:17px;font-weight:800;margin-bottom:6px}
+.alarm-desc{font-size:12px;color:var(--t2);margin-bottom:16px;line-height:1.5}
+.alarm-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ── TOAST ── */
+.toast{display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--purple);color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;font-weight:500;z-index:400;max-width:90vw;text-align:center;animation:fadeup 0.3s ease}
+@keyframes fadeup{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* ── MOBILE ── */
+.mobnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--bg2);border-top:1px solid var(--border);padding:6px 0 14px;z-index:100}
+.mobnav-in{display:flex;justify-content:space-around}
+.mni{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 10px;cursor:pointer;color:var(--t3);font-size:9px;user-select:none}
+.mni.on{color:var(--purple2)}
+.mni-ic{font-size:18px}
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:55}
+.ov.show{display:block}
+
+@media(max-width:680px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:60;transform:translateX(-100%);width:210px;transition:transform 0.25s}
+  .sidebar.open{transform:translateX(0)}
+  .hmenu{display:flex;align-items:center;justify-content:center}
+  .mobnav{display:block}
+  .main{padding-bottom:66px}
+  .content{padding:12px 13px}
+  .chat-wrap{height:calc(100vh - 155px)}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="ov" id="ov" onclick="closeSB()"></div>
+
+<!-- ALARM POPUP -->
+<div class="alarm-overlay" id="alarm-overlay">
+  <div class="alarm-box">
+    <div class="alarm-icon">⏰</div>
+    <div class="alarm-time" id="al-time"></div>
+    <div class="alarm-title" id="al-title"></div>
+    <div class="alarm-desc" id="al-desc"></div>
+    <a id="al-res" href="#" target="_blank" style="display:none;font-size:11px;color:var(--purple2);margin-bottom:12px;display:none"></a>
+    <div class="alarm-btns">
+      <button class="btn btn-g" onclick="alarmAction('done')" style="flex:1">✓ Done</button>
+      <button class="btn btn-s" onclick="alarmAction('skip')">Skip</button>
+      <button class="btn btn-s" onclick="alarmAction('later')">Later</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<div class="sidebar" id="sb">
+  <div class="brand">
+    <div class="brand-name">Jeev.OS</div>
+    <div class="brand-sub">Empire command center</div>
+  </div>
+  <div class="nav">
+    <div class="ns">Today</div>
+    <div class="ni on" id="ni-today" onclick="show('today',this)"><div class="nd" style="background:var(--purple)"></div>Dashboard</div>
+    <div class="ni" id="ni-schedule" onclick="show('schedule',this)"><div class="nd" style="background:var(--blue)"></div>Schedule</div>
+    <div class="ni" id="ni-ai" onclick="show('ai',this)"><div class="nd" style="background:var(--pink)"></div>AI assistant</div>
+    <div class="ni" id="ni-idea" onclick="show('idea',this)"><div class="nd" style="background:var(--green)"></div>Idea lab ✨</div>
+    <div class="ni" id="ni-diary" onclick="show('diary',this)"><div class="nd" style="background:var(--amber)"></div>My diary</div>
+    <div class="ns">Money</div>
+    <div class="ni" id="ni-income" onclick="show('income',this)"><div class="nd" style="background:var(--green)"></div>Income</div>
+    <div class="ni" id="ni-expense" onclick="show('expense',this)"><div class="nd" style="background:var(--red)"></div>Expenses</div>
+    <div class="ns">Growth</div>
+    <div class="ni" id="ni-progress" onclick="show('progress',this)"><div class="nd" style="background:var(--amber)"></div>Progress</div>
+    <div class="ni" id="ni-resources" onclick="show('resources',this)"><div class="nd" style="background:var(--purple2)"></div>Resources</div>
+    <div class="ni" id="ni-month" onclick="show('month',this)"><div class="nd" style="background:var(--pink)"></div>4-week plan</div>
+  </div>
+  <div class="streak-box">
+    <div class="streak-l">Day streak 🔥</div>
+    <div class="streak-n" id="streak-n">1</div>
+    <div class="streak-l">Keep going!</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="ptitle">Dashboard</div>
+      <div class="page-sub" id="psub"></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="clock-pill" id="clock">00:00</div>
+      <button class="hmenu" onclick="openSB()">☰</button>
+    </div>
+  </div>
+
+  <div class="content" id="content">
+
+  <!-- TODAY -->
+  <div class="view on" id="v-today">
+    <div class="g3">
+      <div class="stat"><div class="sn" id="s-done">0</div><div class="sl">Done today</div><div class="bar"><div class="bf" id="s-bar" style="width:0%;background:var(--green)"></div></div></div>
+      <div class="stat"><div class="sn" id="s-rem">0</div><div class="sl">Remaining</div></div>
+      <div class="stat"><div class="sn" id="s-earn">₹0</div><div class="sl">Earned today</div></div>
+    </div>
+    <div class="now">
+      <div class="now-lbl" id="now-lbl">Right now</div>
+      <div class="now-title" id="now-title">Loading...</div>
+      <div class="now-desc" id="now-desc"></div>
+      <div class="tags" id="now-tags"></div>
+    </div>
+    <div class="sec">Morning</div><div id="tl-morning"></div>
+    <div class="sec">Afternoon</div><div id="tl-afternoon"></div>
+    <div class="sec">Evening</div><div id="tl-evening"></div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div class="view" id="v-schedule">
+    <div class="card">
+      <div style="font-size:13px;color:var(--t2);margin-bottom:10px">Your schedule starts from <strong style="color:var(--purple2)">tomorrow</strong>. Add or remove tasks below.</div>
+      <button class="btn btn-p" onclick="addTask()">+ Add custom task</button>
+    </div>
+    <div id="sch-list"></div>
+  </div>
+
+  <!-- AI -->
+  <div class="view" id="v-ai">
+    <div class="chat-wrap">
+      <div class="qrow">
+        <button class="qbtn" onclick="qsend('I have tuition today, what should I adjust?')">Have tuition today</button>
+        <button class="qbtn" onclick="qsend('I could not finish my tasks, what should I do?')">Missed tasks</button>
+        <button class="qbtn" onclick="qsend('How do I earn money today?')">Earn today</button>
+        <button class="qbtn" onclick="qsend('Give me motivation to keep going')">Motivation</button>
+        <button class="qbtn" onclick="qsend('What Python should I study today?')">Study plan</button>
+        <button class="qbtn" onclick="qsend('How do I get my first tutoring student?')">First student</button>
+      </div>
+      <div class="chat-msgs" id="chat-msgs"></div>
+      <div class="cin-row">
+        <textarea class="cin" id="cin" placeholder="Ask me anything about your day, schedule, income, learning..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"></textarea>
+        <button class="csend" onclick="sendChat()">↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- IDEA LAB -->
+  <div class="view" id="v-idea">
+    <div class="card" style="margin-bottom:12px">
+      <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:6px">Tell me your idea — add a task, remove something, change a time, add an income stream, add a resource, anything. I will analyse it and apply it if it makes sense.</div>
+      <div style="font-size:11px;color:var(--t3)">Examples: "Add a task at 8pm for reading" · "Remove the lunch study task" · "Change tutoring time to 7pm" · "Add a new income stream: video editing"</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px">
+      <div id="idea-msgs" style="min-height:100px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:12px"><div class="msg ai"><div class="ai-lbl">Idea Lab</div>Got an idea to improve your schedule, income, or resources? Tell me — I will think it through and apply the change for you instantly! ✨</div></div>
+      <div style="display:flex;gap:8px">
+        <textarea id="idea-in" placeholder="Describe your idea..." style="flex:1;min-height:42px;max-height:100px;resize:none" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitIdea()}"></textarea>
+        <button onclick="submitIdea()" style="background:var(--green);border:none;border-radius:8px;color:#000;font-size:15px;font-weight:700;padding:10px 14px;cursor:pointer;align-self:flex-end">↑</button>
+      </div>
+    </div>
+    <div class="sec">Quick actions — tap to try</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Add a new task to my evening at 8:00pm')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">+ Add task</div><div style="font-size:11px;color:var(--t3)">Add any new daily task</div></div>
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Remove a task from my schedule')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">- Remove task</div><div style="font-size:11px;color:var(--t3)">Delete a task that does not fit</div></div>
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Change the time of the tutoring task to 7:00-7:45pm')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">⏰ Change time</div><div style="font-size:11px;color:var(--t3)">Shift a task to new slot</div></div>
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Add a new income stream called Video Editing with target 2000')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">₹ New income stream</div><div style="font-size:11px;color:var(--t3)">Track a new way to earn</div></div>
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Add a new resource: Traversy Media on YouTube for web development')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">📚 Add resource</div><div style="font-size:11px;color:var(--t3)">Add a course or channel</div></div>
+      <div class="card" style="padding:11px;cursor:pointer" onclick="ideaQuick('Change my monthly income target to 20000')"><div style="font-size:13px;font-weight:600;margin-bottom:2px">🎯 Change target</div><div style="font-size:11px;color:var(--t3)">Update your monthly goal</div></div>
+    </div>
+  </div>
+
+  <!-- DIARY -->
+  <div class="view" id="v-diary">
+    <div class="card">
+      <div style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.6">Write your day freely. Tap <strong style="color:var(--purple2)">Improve my writing</strong> — the app corrects your grammar and spelling and shows you what changed so you can learn.</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+        <div style="font-size:12px;font-weight:600;color:var(--t2)" id="diary-date"></div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:13px">
+          Mood:
+          <span style="cursor:pointer" onclick="setMood('🔥')" title="Fire">🔥</span>
+          <span style="cursor:pointer" onclick="setMood('😊')" title="Good">😊</span>
+          <span style="cursor:pointer" onclick="setMood('😐')" title="Okay">😐</span>
+          <span style="cursor:pointer" onclick="setMood('😔')" title="Tough">😔</span>
+          <span id="cur-mood" style="color:var(--purple2);font-size:13px">😊</span>
+        </div>
+      </div>
+      <textarea id="diary-txt" placeholder="What happened today? What did you learn? What was hard? What are you proud of? Write anything — no rules." style="min-height:130px"></textarea>
+      <div class="row">
+        <button class="btn btn-p" onclick="improveDiary()">✨ Improve my writing</button>
+        <button class="btn btn-s" onclick="document.getElementById('diary-txt').value='';document.getElementById('diary-corrected').style.display='none'">Clear</button>
+      </div>
+    </div>
+
+    <div class="corrected-box" id="diary-corrected">
+      <div style="font-size:10px;font-weight:600;letter-spacing:0.08em;color:var(--green);text-transform:uppercase;margin-bottom:8px">✨ Improved version</div>
+      <div id="diary-improved" style="font-size:13px;color:var(--text);line-height:1.75;white-space:pre-wrap;margin-bottom:10px"></div>
+      <div id="diary-fixes" style="padding-top:8px;border-top:1px solid rgba(34,211,160,0.15);margin-bottom:10px"></div>
+      <button class="btn btn-g" onclick="saveDiaryFinal()">Save entry ✓</button>
+    </div>
+
+    <div class="sec">Past entries</div>
+    <div id="diary-list"></div>
+  </div>
+
+  <!-- INCOME -->
+  <div class="view" id="v-income">
+    <div class="card">
+      <div class="sl">Total earned this month</div>
+      <div class="sn" id="inc-total" style="font-size:24px;margin:4px 0">₹0</div>
+      <div style="font-size:11px;color:var(--t3)">Target: ₹15,000</div>
+      <div class="bar" style="margin-top:10px"><div class="bf" id="inc-pbar" style="width:0%;background:var(--green)"></div></div>
+    </div>
+    <div id="inc-streams" class="g2"></div>
+    <div class="sec">Log income</div>
+    <select id="inc-src" style="margin-bottom:8px">
+      <option>Maths tutoring</option>
+      <option>Python teaching</option>
+      <option>Content creation</option>
+      <option>AI tools/templates</option>
+      <option>Freelance coding</option>
+      <option>Other</option>
+    </select>
+    <input id="inc-amt" type="number" placeholder="Amount ₹" style="margin-bottom:8px">
+    <input id="inc-note" type="text" placeholder="Note (optional)">
+    <div class="row"><button class="btn btn-g" onclick="addIncome()">+ Add income</button></div>
+    <div class="sec">Log</div>
+    <div id="inc-log"></div>
+  </div>
+
+  <!-- EXPENSE -->
+  <div class="view" id="v-expense">
+    <div class="g2">
+      <div class="stat"><div class="sn" id="exp-total">₹0</div><div class="sl">Spent this month</div></div>
+      <div class="stat"><div class="sn" id="net-total" style="color:var(--green)">₹0</div><div class="sl">Net balance</div></div>
+    </div>
+    <div class="sec">Log expense</div>
+    <select id="exp-cat" style="margin-bottom:8px">
+      <option>Food</option><option>Transport</option><option>Study material</option>
+      <option>Cricket / sports</option><option>Tech / tools</option><option>Personal</option><option>Other</option>
+    </select>
+    <input id="exp-amt" type="number" placeholder="Amount ₹" style="margin-bottom:8px">
+    <input id="exp-note" type="text" placeholder="What did you spend on?">
+    <div class="row"><button class="btn btn-r" onclick="addExpense()">+ Add expense</button></div>
+    <div class="sec">Log</div>
+    <div id="exp-log"></div>
+    <div class="sec">By category</div>
+    <div id="exp-cats"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="view" id="v-progress">
+    <div class="g2">
+      <div class="stat"><div class="sn" id="pg-days">0</div><div class="sl">Days recorded</div></div>
+      <div class="stat"><div class="sn" id="pg-tasks">0</div><div class="sl">Tasks completed</div></div>
+    </div>
+    <div class="sec">Add today's record</div>
+    <input id="pg-title" type="text" placeholder="What did you accomplish today?" style="margin-bottom:8px">
+    <textarea id="pg-notes" placeholder="Details — what did you learn, build, earn?" style="min-height:70px;margin-bottom:8px"></textarea>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer"><input type="checkbox" id="pg-code" style="width:auto"> Coded</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer"><input type="checkbox" id="pg-earn" style="width:auto"> Earned</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer"><input type="checkbox" id="pg-post" style="width:auto"> Posted</label>
+      <label style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--t2);cursor:pointer"><input type="checkbox" id="pg-tutor" style="width:auto"> Tutored</label>
+    </div>
+    <button class="btn btn-p" onclick="saveProgress()">Save record</button>
+    <div class="sec">History</div>
+    <div id="pg-log"></div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="view" id="v-resources">
+    <div id="res-list"></div>
+  </div>
+
+  <!-- MONTH -->
+  <div class="view" id="v-month">
+    <div id="month-list"></div>
+  </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<!-- MOBILE NAV -->
+<div class="mobnav">
+  <div class="mobnav-in">
+    <div class="mni on" id="mn-today" onclick="show('today',null,this)"><div class="mni-ic">✓</div>Today</div>
+    <div class="mni" id="mn-ai" onclick="show('ai',null,this)"><div class="mni-ic">🤖</div>AI</div>
+    <div class="mni" id="mn-idea" onclick="show('idea',null,this)"><div class="mni-ic">✨</div>Ideas</div>
+    <div class="mni" id="mn-diary" onclick="show('diary',null,this)"><div class="mni-ic">📔</div>Diary</div>
+    <div class="mni" id="mn-income" onclick="show('income',null,this)"><div class="mni-ic">₹</div>Money</div>
+    <div class="mni" id="mn-progress" onclick="show('progress',null,this)"><div class="mni-ic">📈</div>Progress</div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────
+const TASKS = [
+  {id:'m1',g:'morning',t:'4:00–4:30',title:'Wake up + journal',desc:'Write 3 goals for today. No phone for 10 min.',tags:['fixed'],type:'fixed'},
+  {id:'m2',g:'morning',t:'4:30–6:00',title:'Rituals + meditation',desc:'Mental clarity is your foundation. Protect this.',tags:['fixed'],type:'fixed'},
+  {id:'m3',g:'morning',t:'6:00–7:00',title:'Fitness + cricket',desc:'Physical energy = mental energy. Non-negotiable.',tags:['fixed'],type:'fixed'},
+  {id:'m4',g:'morning',t:'7:00–7:45',title:'Learn Python / AI concepts',desc:'CS50P lesson or Fireship video. One lesson done properly.',tags:['learn'],type:'learn',res:'CS50P Python (free)',resUrl:'https://cs50.harvard.edu/python/'},
+  {id:'m5',g:'morning',t:'7:45–8:30',title:'Travel — listen & absorb',desc:'Fireship, Y Combinator, or tech podcast. No music.',tags:['learn'],type:'learn'},
+  {id:'a1',g:'afternoon',t:'9:00–12:30',title:'College classes',desc:'Be present. Note one thing per class. Build reputation.',tags:['fixed'],type:'fixed'},
+  {id:'a2',g:'afternoon',t:'12:30–1:15',title:'Lunch study: AI concepts',desc:'What is AI/ML/agents — watch one short video.',tags:['learn'],type:'learn',res:'Fireship YouTube (free)',resUrl:'https://www.youtube.com/@Fireship'},
+  {id:'a3',g:'afternoon',t:'1:15–1:30',title:'Eat + rest',desc:'Rest your brain. 15 min recovery.',tags:['fixed'],type:'fixed'},
+  {id:'e1',g:'evening',t:'5:00–6:30',title:'College closes + cricket',desc:'Finish practice. Recharge.',tags:['fixed'],type:'fixed'},
+  {id:'e2',g:'evening',t:'6:30–7:15',title:'Tutor students / build project',desc:'Mon/Wed/Fri: tutor online. Tue/Thu: build CURO or AI project.',tags:['earn'],type:'earn'},
+  {id:'e3',g:'evening',t:'7:15–7:45',title:'Create 1 post or reel',desc:'Post what you learned. 3 sentences on LinkedIn or 60s reel.',tags:['earn','learn'],type:'content'},
+  {id:'e4',g:'evening',t:'7:45–8:30',title:'AI & tech deep learning',desc:'Agents, LLMs, how ChatGPT works. 3Blue1Brown neural nets.',tags:['learn'],type:'learn',res:'3Blue1Brown Neural Nets (free)',resUrl:'https://www.youtube.com/watch?v=aircAruvnKk'},
+  {id:'e5',g:'evening',t:'8:30–9:15',title:'Business & mindset reading',desc:'Zero to One or Naval Almanack — 20 pages.',tags:['learn'],type:'learn'},
+  {id:'e6',g:'evening',t:'9:15–9:45',title:'Outreach + connections',desc:'Reply to comments. DM 1 potential student. Engage 5 LinkedIn posts.',tags:['earn'],type:'earn'},
+  {id:'e7',g:'evening',t:'9:45–10:15',title:'Journal + plan tomorrow',desc:'What did I earn? What did I learn? What will I do tomorrow?',tags:['fixed'],type:'fixed'},
+];
+
+const RESOURCES = [
+  {ic:'🐍',name:'CS50P — Python (Harvard)',desc:'Best Python course for beginners. Start day 1.',url:'https://cs50.harvard.edu/python/',tags:['free','daily']},
+  {ic:'🧠',name:'3Blue1Brown — Neural Networks',desc:'Best visual AI explanation. Watch week 1.',url:'https://www.youtube.com/watch?v=aircAruvnKk',tags:['free','week1']},
+  {ic:'⚡',name:'Fireship — 100 second videos',desc:'Any tech concept in 100 seconds. Use for lunch.',url:'https://www.youtube.com/@Fireship',tags:['free','daily']},
+  {ic:'🤗',name:'Hugging Face',desc:'Free AI models. Use from week 3.',url:'https://huggingface.co',tags:['free','week3']},
+  {ic:'💻',name:'VS Code',desc:'Free code editor. Install on day 1.',url:'https://code.visualstudio.com',tags:['free','setup']},
+  {ic:'📦',name:'GitHub',desc:'Store all your code. Recruiters check this.',url:'https://github.com',tags:['free','daily']},
+  {ic:'💰',name:'Gumroad',desc:'Sell AI prompt PDFs and digital products.',url:'https://gumroad.com',tags:['free','earn']},
+  {ic:'📊',name:'LeetCode',desc:'Start easy problems in week 4.',url:'https://leetcode.com',tags:['free','week4']},
+];
+
+const MONTH = [
+  {w:1,title:'Week 1 — understand the world of tech',color:'#7c5cfc',items:['What is programming? Why Python?','What is AI, ML, and AI agents?','Python: variables, print, first program','Post every day on LinkedIn — your journey starts now','Activate tutoring: post on WhatsApp + LinkedIn','Setup VS Code, GitHub, Gumroad']},
+  {w:2,title:'Week 2 — write real code + first income',color:'#22d3a0',items:['Python: if/else, loops, functions','Build a number guessing game','Use ChatGPT API — send your first request','Offer Python teaching to 2–3 students at ₹500 each','Post your first GitHub link on LinkedIn','Create ChatGPT prompt PDF — sell on Gumroad for ₹99']},
+  {w:3,title:'Week 3 — build something real',color:'#f59e0b',items:['Python: lists, dictionaries, file handling','Build a simple Python chatbot','Understand LLMs — how ChatGPT was trained','Explore Hugging Face — run a free AI model','Write CURO tech plan: language, sensors, AI approach','Post "I built my first chatbot" — Instagram + LinkedIn']},
+  {w:4,title:'Week 4 — connect it all + review',color:'#f87171',items:['Build Python + ChatGPT API mini-app','Start LeetCode: 1 easy problem/day','Cloud basics: AWS, Google Cloud overview','Write a "month 1 results" post — builds massive trust','Plan month 2 based on what you learned','Did you hit ₹8,000–₹15,000?']},
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────
+function ld(k,d){try{const v=JSON.parse(localStorage.getItem(k));return(v&&(Array.isArray(v)?v.length>0:Object.keys(v).length>0))?v:d}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+let tasks = ld('jv2_tasks', TASKS);
+let done  = ld('jv2_done',  {});
+let skips = ld('jv2_skips', {});
+let income   = ld('jv2_income',   []);
+let expenses = ld('jv2_expenses', []);
+let progress = ld('jv2_progress', []);
+let diary    = ld('jv2_diary',    []);
+let streak   = ld('jv2_streak',   1);
+let dMood    = '😊';
+let pendingDiary = {raw:'',improved:''};
+let alarmTask = null;
+let firedAlarms = {};
+
+function saveAll(){
+  sv('jv2_tasks',tasks); sv('jv2_done',done); sv('jv2_skips',skips);
+  sv('jv2_income',income); sv('jv2_expenses',expenses);
+  sv('jv2_progress',progress); sv('jv2_diary',diary); sv('jv2_streak',streak);
+}
+
+// ── TIME HELPERS ─────────────────────────────────────────────────────────
+function ps(t){const p=t.split('–')[0].trim().split(':');return +p[0]*60+(+p[1]||0)}
+function pe(t){const e=t.split('–')[1];if(!e)return 9999;const p=e.trim().split(':');return +p[0]*60+(+p[1]||0)}
+function nm(){const n=new Date();return n.getHours()*60+n.getMinutes()}
+
+// ── CLOCK ─────────────────────────────────────────────────────────────────
+function tick(){
+  const n=new Date();
+  document.getElementById('clock').textContent=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  updateNow(); checkAlarms();
+}
+
+function updateNow(){
+  const m=nm(); let cur=null,nxt=null;
+  for(const t of tasks){
+    const s=ps(t.t),e=pe(t.t);
+    if(m>=s&&m<e){cur=t;break}
+    if(m<s&&!nxt)nxt=t;
+  }
+  const d=cur||nxt;
+  if(!d)return;
+  const lbl=document.getElementById('now-lbl');
+  lbl.textContent=cur?'Right now — start this':'Up next';
+  document.getElementById('now-title').textContent=d.title;
+  document.getElementById('now-desc').textContent=d.desc;
+  const tg=document.getElementById('now-tags');
+  tg.innerHTML=`<span class="badge bb">${d.t}</span>`;
+  if(d.tags.includes('earn'))tg.innerHTML+=`<span class="badge bg">₹ Earn</span>`;
+  if(d.tags.includes('learn'))tg.innerHTML+=`<span class="badge bp">🧠 Learn</span>`;
+  if(d.tags.includes('fixed'))tg.innerHTML+=`<span class="badge" style="background:rgba(90,88,112,0.15);color:var(--t3)">Routine</span>`;
+}
+
+// ── ALARM SYSTEM ─────────────────────────────────────────────────────────
+function playBeep(type){
+  try{
+    const ac=new(window.AudioContext||window.webkitAudioContext)();
+    const seq=type==='urgent'?[[880,.1],[880,.1],[1047,.3]]:[[523,.15],[659,.15],[784,.3]];
+    let t=ac.currentTime;
+    seq.forEach(([f,d])=>{
+      const o=ac.createOscillator(),g=ac.createGain();
+      o.connect(g);g.connect(ac.destination);
+      o.frequency.value=f;o.type='sine';
+      g.gain.setValueAtTime(0.45,t);
+      g.gain.exponentialRampToValueAtTime(0.001,t+d);
+      o.start(t);o.stop(t+d);t+=d+0.05;
+    });
+  }catch(e){}
+}
+
+function checkAlarms(){
+  const m=nm(); const dk=new Date().toDateString();
+  tasks.forEach(t=>{
+    const s=ps(t.t); const key=dk+'_'+t.id;
+    const remKey=dk+'_r_'+t.id;
+    if(Math.abs(m-s)<=1&&!firedAlarms[key]&&!done[t.id]&&!skips[t.id]){
+      firedAlarms[key]=true; showAlarmPopup(t); playBeep('task');
+    }
+    if(m>=s+15&&m<pe(t.t)&&!firedAlarms[remKey]&&!done[t.id]&&!skips[t.id]){
+      firedAlarms[remKey]=true; playBeep('urgent');
+      toast('⚠️ Still pending: '+t.title+' — mark done or skip!');
+    }
+  });
+}
+
+function showAlarmPopup(t){
+  alarmTask=t;
+  document.getElementById('al-time').textContent=t.t;
+  document.getElementById('al-title').textContent=t.title;
+  document.getElementById('al-desc').textContent=t.desc;
+  const r=document.getElementById('al-res');
+  if(t.res){r.textContent='📎 '+t.res;r.href=t.resUrl||'#';r.style.display='block';}
+  else r.style.display='none';
+  document.getElementById('alarm-overlay').classList.add('show');
+}
+
+function alarmAction(action){
+  if(!alarmTask)return;
+  if(action==='done'){done[alarmTask.id]=true;delete skips[alarmTask.id];}
+  else if(action==='skip'){skips[alarmTask.id]=true;delete done[alarmTask.id];}
+  saveAll(); renderTasks();
+  document.getElementById('alarm-overlay').classList.remove('show');
+  if(action==='done')toast('✅ Task done! Keep going 🔥');
+  alarmTask=null;
+}
+
+// ── TASKS ─────────────────────────────────────────────────────────────────
+function tagBadge(tags){
+  let h='';
+  if(tags.includes('earn'))h+=`<span class="badge bg">₹ Earn</span>`;
+  if(tags.includes('learn'))h+=`<span class="badge bp">🧠 Learn</span>`;
+  if(tags.includes('fixed'))h+=`<span class="badge" style="background:rgba(90,88,112,0.15);color:var(--t3)">Routine</span>`;
+  return h;
+}
+
+function renderGroup(g){
+  const el=document.getElementById('tl-'+g);
+  if(!el)return;
+  const m=nm();
+  const list=tasks.filter(t=>t.g===g);
+  el.innerHTML=list.map(t=>{
+    const isDone=done[t.id];const isSkip=skips[t.id];
+    const isCur=m>=ps(t.t)&&m<pe(t.t);
+    return`<div class="task${isDone?' done':isSkip?' skip':isCur?' cur':''}">
+      <div class="chk" onclick="toggleDone('${t.id}')">${isDone?'✓':isSkip?'—':''}</div>
+      <div class="tb">
+        <div class="tt">${t.title}</div>
+        <div class="td">${t.desc}</div>
+        ${t.res?`<a class="tres" href="${t.resUrl}" target="_blank">📎 ${t.res}</a>`:''}
+        <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">${tagBadge(t.tags)}</div>
+        <div class="tbtns">
+          <button class="tbtn" onclick="toggleDone('${t.id}')">✓ Done</button>
+          <button class="tbtn skip-btn" onclick="skipTask('${t.id}')">Skip</button>
+        </div>
+      </div>
+      <div class="ttime">${t.t}</div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function renderTasks(){renderGroup('morning');renderGroup('afternoon');renderGroup('evening');}
+
+function toggleDone(id){
+  done[id]=!done[id];if(!done[id])delete done[id];
+  delete skips[id]; saveAll(); renderTasks();
+}
+function skipTask(id){
+  skips[id]=!skips[id];if(!skips[id])delete skips[id];
+  delete done[id]; saveAll(); renderTasks();
+}
+
+function updateStats(){
+  const all=tasks.length;
+  const d=Object.values(done).filter(Boolean).length;
+  document.getElementById('s-done').textContent=d;
+  document.getElementById('s-rem').textContent=all-d;
+  document.getElementById('s-bar').style.width=Math.round(d/all*100)+'%';
+  const today=new Date().toDateString();
+  const te=income.filter(i=>new Date(i.date).toDateString()===today).reduce((s,x)=>s+x.amt,0);
+  document.getElementById('s-earn').textContent='₹'+te.toLocaleString('en-IN');
+}
+
+// ── SCHEDULE ──────────────────────────────────────────────────────────────
+function renderSchedule(){
+  const groups={morning:'🌅 Morning',afternoon:'☀️ Afternoon',evening:'🌙 Evening'};
+  let h='';
+  for(const[g,lbl]of Object.entries(groups)){
+    const list=tasks.filter(t=>t.g===g);
+    if(!list.length)continue;
+    h+=`<div class="sec">${lbl}</div>`;
+    h+=list.map((t,i)=>{
+      const typeColor = t.type==='earn'?'var(--green)':t.type==='fixed'?'var(--t3)':t.type==='content'?'var(--amber)':'var(--purple2)';
+      const typeLabel = t.type==='earn'?'₹ Earn':t.type==='fixed'?'Routine':t.type==='content'?'Content':'🧠 Learn';
+      return`<div style="display:flex;gap:10px;align-items:flex-start;padding:11px 13px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:6px">
+        <div style="min-width:48px;text-align:center;padding-top:1px">
+          <div style="font-size:13px;font-weight:800;color:var(--purple2)">${i+1}</div>
+          <div style="font-size:9px;color:var(--t3);margin-top:1px">task</div>
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px">${t.title}</div>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+            <span style="font-size:10px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:2px 7px;color:var(--t2)">⏰ ${t.t}</span>
+            <span style="font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.05);color:${typeColor};font-weight:500">${typeLabel}</span>
+          </div>
+          <div style="font-size:11px;color:var(--t3);line-height:1.4">${t.desc}</div>
+          ${t.res?`<a href="${t.resUrl}" target="_blank" style="font-size:11px;color:var(--purple2);margin-top:4px;display:block">📎 ${t.res}</a>`:''}
+        </div>
+        <button onclick="confirmRemove('${t.id}','${t.title.replace(/'/g,'').substring(0,30)}')" style="background:none;border:1px solid var(--border);border-radius:6px;color:var(--t3);cursor:pointer;font-size:11px;padding:4px 8px;flex-shrink:0;margin-top:1px;transition:all 0.15s" onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--t3)'">Remove</button>
+      </div>`;
+    }).join('');
+  }
+  document.getElementById('sch-list').innerHTML=h;
+}
+
+function confirmRemove(id, title){
+  if(confirm('Remove "'+title+'" from your schedule?')){
+    tasks=tasks.filter(t=>t.id!==id);
+    saveAll();renderSchedule();renderTasks();
+    toast('Task removed!');
+  }
+}
+
+function addTask(){
+  const title=prompt('Task title:');if(!title)return;
+  const time=prompt('Time (e.g. 8:00–8:30):');if(!time)return;
+  const desc=prompt('Short description:')||'';
+  const g=prompt('Group: morning / afternoon / evening')||'evening';
+  const id='c'+Date.now();
+  tasks.push({id,g:g.trim(),t:time.trim(),title:title.trim(),desc:desc.trim(),tags:['learn'],type:'learn'});
+  tasks.sort((a,b)=>ps(a.t)-ps(b.t));
+  saveAll();renderSchedule();renderTasks();toast('Task added!');
+}
+
+// ── AI CHAT ───────────────────────────────────────────────────────────────
+function aiReply(msg){
+  const l=msg.toLowerCase();
+  if(l.includes('tuition')||l.includes('class today'))
+    return`Tuition day plan 📚\n\n1. Still do your morning Python lesson (7:00–7:45) — even 30 min counts\n2. Replace the 6:30–7:15 earn slot with tuition prep\n3. Before sleeping, post 1 thing on LinkedIn: what you learned this week\n\nOne adjusted day is fine. Resume fully tomorrow. You won't fall behind 💪`;
+  if(l.includes('missed')||l.includes('couldn')||l.includes('not done')||l.includes('forget'))
+    return`Recovery plan 🔄\n\n1. Don't try to catch everything up — that causes burnout\n2. Pick the 2 most important tasks and do only those\n3. Tap Skip on the rest in the Dashboard\n4. Tomorrow, fresh start from your normal schedule\n\nRule: never miss 2 days in a row. One slip is human. Two is a habit 💪`;
+  if(l.includes('earn')||l.includes('money today')||l.includes('income'))
+    return`Fastest money right now 💰\n\n1. Send a WhatsApp to 5 people: "I offer maths tutoring online. ₹500–₹800/month. Know anyone who needs help?"\n2. Post on Instagram stories: "I teach maths online. DM me."\n3. Message a batchmate who struggles in maths — direct offer\n\nFastest path = tutoring. You already have the skill. Go send those messages now — takes 10 minutes 📱`;
+  if(l.includes('motiv')||l.includes('tired')||l.includes('give up')||l.includes('inspire'))
+    return`Jeev, hear this 🔥\n\nEpaphra quit his job at 25 with zero followers and hit 220K subscribers in 90 days. You're 19. You have 6 extra years of head start.\n\nMost students your age are just scrolling. You're here, planning your empire, learning to code, building income from scratch.\n\nToday's only job: open CS50P and do one lesson. Just one. Start there. The empire is built one day at a time 🚀`;
+  if(l.includes('python')||l.includes('study')||l.includes('learn today'))
+    return`Today's Python plan 🐍\n\n1. Open CS50P: cs50.harvard.edu/python\n2. Watch Lecture 0 — Functions and Variables\n3. Type every line of code yourself. Don't just watch.\n4. After watching, build a simple calculator in Python\n\nAfter this: you'll know variables, input, print, and functions. That's a real foundation. Go do it now 💪`;
+  if(l.includes('first student')||l.includes('get student')||l.includes('tutoring student'))
+    return`Get your first student TODAY 🎯\n\n1. WhatsApp to 10 contacts: "I offer maths tutoring online via Google Meet. ₹500–₹800/month. Tell your juniors or siblings!"\n2. Instagram story: "I tutor maths for school + college. DM me."\n3. LinkedIn post: "Starting online maths tutoring. Affordable. Chennai students welcome."\n\nDo all 3 today. Takes 10 minutes. Even 1 reply = your first student this week 📲`;
+  if(l.includes('curo'))
+    return`CURO next steps 🏗️\n\n1. Write the core problem in 1 sentence: "CURO detects accidents/medical emergencies and alerts nearby hospitals automatically."\n2. List the tech needed: GPS sensor, accelerometer, Arduino/Raspberry Pi, mobile app, hospital API\n3. Search GitHub for "emergency detection arduino" to see how others built similar things\n4. This week: just write a 1-page plan. Don't build yet — define first.\n\nCURO is your biggest differentiator. Document it publicly on LinkedIn 🚀`;
+  if(l.includes('linkedin')||l.includes('content')||l.includes('post'))
+    return`LinkedIn strategy right now 📊\n\nPost these 3 types this week:\n1. "I started learning Python from zero today" — your journey\n2. A screenshot of your first working code — proof you're building\n3. "What's one thing you wish you knew at 19?" — gets comments and engagement\n\nPost daily, even 2 lines. Consistency beats perfection. The algorithm rewards regulars. Your story (student + builder + tutor) is unique — share it 🔥`;
+  return`Got it! Here's my advice for today 💡\n\nBased on your schedule:\n• Morning — do your Python lesson first (7:00–7:45)\n• Lunch break — watch one Fireship concept video\n• Evening 6:30 — tutor students or build your project\n• Before sleep — write 3 things you did today in Progress\n\nYou're building something real at 19. The fact you're here and planning already puts you ahead of 90% of people your age. Keep going 🔥`;
+}
+
+function sendChat(){
+  const inp=document.getElementById('cin');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';
+  addMsg(txt,'user');
+  setTimeout(()=>addMsg(aiReply(txt),'ai'),500);
+}
+
+function qsend(t){document.getElementById('cin').value=t;sendChat();}
+
+function addMsg(text,role){
+  const el=document.getElementById('chat-msgs');
+  const d=document.createElement('div');
+  d.className='msg '+role;
+  if(role==='ai')d.innerHTML=`<div class="ai-lbl">Jeev.AI</div>${text.replace(/\n/g,'<br>')}`;
+  else d.textContent=text;
+  el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+
+// ── DIARY ─────────────────────────────────────────────────────────────────
+function setMood(m){dMood=m;document.getElementById('cur-mood').textContent=m;}
+
+function correctText(txt){
+  const fixes=[];let c=txt;
+  const rules=[
+    [/\bi\b/g,'I','Always capitalise "I"'],
+    [/\bdont\b/gi,"don't",'Use apostrophe: don\'t'],
+    [/\bcant\b/gi,"can't",'Use apostrophe: can\'t'],
+    [/\bwont\b/gi,"won't",'Use apostrophe: won\'t'],
+    [/\bdidnt\b/gi,"didn't",'Use apostrophe: didn\'t'],
+    [/\bim\b/gi,"I'm",'Use apostrophe: I\'m'],
+    [/\bive\b/gi,"I've",'Use apostrophe: I\'ve'],
+    [/\bhavent\b/gi,"haven't",'Use apostrophe: haven\'t'],
+    [/\bwasnt\b/gi,"wasn't",'Use apostrophe: wasn\'t'],
+    [/\bisnt\b/gi,"isn't",'Use apostrophe: isn\'t'],
+    [/\bcouldnt\b/gi,"couldn't",'Use apostrophe: couldn\'t'],
+    [/\bwouldnt\b/gi,"wouldn't",'Use apostrophe: wouldn\'t'],
+    [/\bcuz\b/gi,'because','"cuz" → "because"'],
+    [/\bwanna\b/gi,'want to','"wanna" → "want to"'],
+    [/\bgonna\b/gi,'going to','"gonna" → "going to"'],
+    [/\bgotta\b/gi,'have to','"gotta" → "have to"'],
+    [/\balot\b/gi,'a lot','"alot" → "a lot"'],
+    [/\bteh\b/gi,'the','Spelling: "teh" → "the"'],
+    [/\brecieve\b/gi,'receive','Spelling: "recieve" → "receive"'],
+    [/\bbelive\b/gi,'believe','Spelling: "belive" → "believe"'],
+    [/\bbeacuse\b/gi,'because','Spelling: "beacuse" → "because"'],
+    [/\bwich\b/gi,'which','Spelling: "wich" → "which"'],
+    [/\bthier\b/gi,'their','Spelling: "thier" → "their"'],
+  ];
+  rules.forEach(([re,fix,reason])=>{
+    if(re.test(c)){fixes.push(reason);c=c.replace(re,fix);}
+    re.lastIndex=0;
+  });
+  // Capitalise after . ! ?
+  c=c.replace(/(^|[.!?]\s+)([a-z])/g,(m,p,l)=>p+l.toUpperCase());
+  // End with period
+  if(c.trim()&&!/[.!?]$/.test(c.trim())){c=c.trim()+'.';fixes.push('Added full stop at end of sentence');}
+  c=c.replace(/ {2,}/g,' ');
+  return{improved:c.trim(),fixes};
+}
+
+function improveDiary(){
+  const raw=document.getElementById('diary-txt').value.trim();
+  if(!raw){toast('Write something first!');return;}
+  pendingDiary.raw=raw;
+  const{improved,fixes}=correctText(raw);
+  pendingDiary.improved=improved;
+  document.getElementById('diary-improved').textContent=improved;
+  const fb=document.getElementById('diary-fixes');
+  if(!fixes.length){
+    fb.innerHTML='<div style="font-size:12px;color:var(--green)">✓ Great writing! No corrections needed.</div>';
+  } else {
+    fb.innerHTML=`<div style="font-size:11px;color:var(--t3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.07em;font-weight:600">${fixes.length} improvement${fixes.length>1?'s':''}</div>`
+      +fixes.map(f=>`<div class="fix-item"><span style="color:var(--red);flex-shrink:0">→</span><span>${f}</span></div>`).join('');
+  }
+  const box=document.getElementById('diary-corrected');
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function saveDiaryFinal(){
+  if(!pendingDiary.improved)return;
+  diary.unshift({id:Date.now(),date:new Date().toISOString(),raw:pendingDiary.raw,improved:pendingDiary.improved,mood:dMood});
+  saveAll();
+  document.getElementById('diary-txt').value='';
+  document.getElementById('diary-corrected').style.display='none';
+  pendingDiary={raw:'',improved:''};
+  renderDiary();
+  toast('Diary entry saved! 📔');
+  playBeep('task');
+}
+
+function renderDiary(){
+  const el=document.getElementById('diary-list');
+  if(!el)return;
+  if(!diary.length){el.innerHTML='<div style="font-size:12px;color:var(--t3);padding:8px 0">No entries yet. Write your first one above!</div>';return;}
+  el.innerHTML=diary.map(e=>`
+    <div class="diary-entry">
+      <div class="entry-date">
+        <span>${new Date(e.date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:16px">${e.mood||'😊'}</span>
+          <button class="delbtn" onclick="delDiary(${e.id})">✕</button>
+        </div>
+      </div>
+      <div style="font-size:13px;color:var(--text);line-height:1.75;white-space:pre-wrap">${e.improved}</div>
+      ${e.raw!==e.improved?`<details style="margin-top:7px"><summary style="font-size:11px;color:var(--t3);cursor:pointer">View original</summary><div style="font-size:12px;color:var(--t3);margin-top:5px;line-height:1.6;font-style:italic;white-space:pre-wrap">${e.raw}</div></details>`:''}
+    </div>`).join('');
+}
+
+function delDiary(id){diary=diary.filter(e=>e.id!==id);saveAll();renderDiary();}
+
+// ── INCOME ────────────────────────────────────────────────────────────────
+function addIncome(){
+  const src=document.getElementById('inc-src').value;
+  const amt=parseInt(document.getElementById('inc-amt').value);
+  if(!amt||amt<=0){toast('Enter a valid amount');return;}
+  const note=document.getElementById('inc-note').value;
+  income.push({id:Date.now(),src,amt,note,date:new Date().toISOString()});
+  document.getElementById('inc-amt').value='';
+  document.getElementById('inc-note').value='';
+  saveAll();renderIncome();updateStats();
+  toast('₹'+amt.toLocaleString('en-IN')+' earned! 💰');
+  playBeep('task');
+}
+
+function renderIncome(){
+  const tot=income.reduce((s,i)=>s+i.amt,0);
+  document.getElementById('inc-total').textContent='₹'+tot.toLocaleString('en-IN');
+  document.getElementById('inc-pbar').style.width=Math.min(100,Math.round(tot/15000*100))+'%';
+  const streams=[['Maths tutoring',4800,'var(--green)'],['Python teaching',1800,'var(--blue)'],['Content creation',2000,'var(--purple2)'],['AI tools/templates',3500,'var(--amber)'],['Freelance coding',3000,'var(--red)']];
+  document.getElementById('inc-streams').innerHTML=streams.map(([s,target,col])=>{
+    const e=income.filter(x=>x.src===s).reduce((a,x)=>a+x.amt,0);
+    const pct=Math.min(100,Math.round(e/target*100));
+    return`<div class="stat"><div style="font-size:11px;color:var(--t3);margin-bottom:3px">${s}</div><div class="sn" style="font-size:15px">₹${e.toLocaleString('en-IN')}</div><div class="bar"><div class="bf" style="width:${pct}%;background:${col}"></div></div><div style="font-size:10px;color:var(--t3);margin-top:3px">${pct}% of ₹${target.toLocaleString('en-IN')}</div></div>`;
+  }).join('');
+  document.getElementById('inc-log').innerHTML=income.slice().reverse().map(i=>`
+    <div class="logrow"><div><div class="logrow-l">${i.src}${i.note?' — '+i.note:''}</div><div class="logrow-sub">${new Date(i.date).toLocaleDateString('en-IN')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="inc-amt">+₹${i.amt.toLocaleString('en-IN')}</span><button class="delbtn" onclick="delIncome(${i.id})">✕</button></div></div>`).join('')||'<div style="font-size:12px;color:var(--t3);padding:8px 0">No income logged yet.</div>';
+}
+
+function delIncome(id){income=income.filter(i=>i.id!==id);saveAll();renderIncome();updateStats();}
+
+// ── EXPENSE ───────────────────────────────────────────────────────────────
+function addExpense(){
+  const cat=document.getElementById('exp-cat').value;
+  const amt=parseInt(document.getElementById('exp-amt').value);
+  if(!amt||amt<=0){toast('Enter a valid amount');return;}
+  const note=document.getElementById('exp-note').value;
+  expenses.push({id:Date.now(),cat,amt,note,date:new Date().toISOString()});
+  document.getElementById('exp-amt').value='';
+  document.getElementById('exp-note').value='';
+  saveAll();renderExpense();
+  toast('Expense logged');
+}
+
+function renderExpense(){
+  const tot=expenses.reduce((s,e)=>s+e.amt,0);
+  const inc=income.reduce((s,i)=>s+i.amt,0);
+  const net=inc-tot;
+  document.getElementById('exp-total').textContent='₹'+tot.toLocaleString('en-IN');
+  const nb=document.getElementById('net-total');
+  nb.textContent=(net>=0?'₹':'−₹')+Math.abs(net).toLocaleString('en-IN');
+  nb.style.color=net>=0?'var(--green)':'var(--red)';
+  document.getElementById('exp-log').innerHTML=expenses.slice().reverse().map(e=>`
+    <div class="logrow"><div><div class="logrow-l">${e.cat}${e.note?' — '+e.note:''}</div><div class="logrow-sub">${new Date(e.date).toLocaleDateString('en-IN')}</div></div><div style="display:flex;align-items:center;gap:6px"><span class="exp-amt">−₹${e.amt.toLocaleString('en-IN')}</span><button class="delbtn" onclick="delExpense(${e.id})">✕</button></div></div>`).join('')||'<div style="font-size:12px;color:var(--t3);padding:8px 0">No expenses yet.</div>';
+  const cats={};expenses.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+e.amt;});
+  document.getElementById('exp-cats').innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,a])=>`
+    <div class="logrow"><span class="logrow-l">${c}</span><span class="exp-amt">₹${a.toLocaleString('en-IN')}</span></div>`).join('')||'<div style="font-size:12px;color:var(--t3)">No data yet.</div>';
+}
+
+function delExpense(id){expenses=expenses.filter(e=>e.id!==id);saveAll();renderExpense();}
+
+// ── PROGRESS ──────────────────────────────────────────────────────────────
+function saveProgress(){
+  const title=document.getElementById('pg-title').value.trim();
+  if(!title){toast('Add what you accomplished!');return;}
+  const notes=document.getElementById('pg-notes').value.trim();
+  const coded=document.getElementById('pg-code').checked;
+  const earned=document.getElementById('pg-earn').checked;
+  const posted=document.getElementById('pg-post').checked;
+  const tutored=document.getElementById('pg-tutor').checked;
+  progress.unshift({id:Date.now(),title,notes,coded,earned,posted,tutored,date:new Date().toISOString()});
+  document.getElementById('pg-title').value='';
+  document.getElementById('pg-notes').value='';
+  ['pg-code','pg-earn','pg-post','pg-tutor'].forEach(id=>document.getElementById(id).checked=false);
+  saveAll();renderProgress();
+  toast('Progress saved! 🚀');playBeep('task');
+}
+
+function renderProgress(){
+  document.getElementById('pg-days').textContent=progress.length;
+  document.getElementById('pg-tasks').textContent=Object.values(done).filter(Boolean).length;
+  document.getElementById('pg-log').innerHTML=progress.map(p=>`
+    <div class="card" style="margin-bottom:8px;padding:12px">
+      <div style="font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:5px">${new Date(p.date).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px">${p.title}</div>
+      ${p.notes?`<div style="font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:6px">${p.notes}</div>`:''}
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
+        ${p.coded?'<span class="badge bp">Coded</span>':''}
+        ${p.earned?'<span class="badge bg">Earned</span>':''}
+        ${p.posted?'<span class="badge bb">Posted</span>':''}
+        ${p.tutored?'<span class="badge ba">Tutored</span>':''}
+      </div>
+      <button class="delbtn" onclick="delProgress(${p.id})" style="margin-top:6px;font-size:11px">Delete</button>
+    </div>`).join('')||'<div style="font-size:12px;color:var(--t3);padding:8px 0">No records yet. Save your first one!</div>';
+}
+
+function delProgress(id){progress=progress.filter(p=>p.id!==id);saveAll();renderProgress();}
+
+// ── RESOURCES + MONTH ────────────────────────────────────────────────────
+function renderResources(){
+  document.getElementById('res-list').innerHTML=RESOURCES.map(r=>`
+    <div class="card" style="margin-bottom:8px">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="font-size:20px;width:34px;height:34px;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0">${r.ic}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;margin-bottom:3px">${r.name}</div>
+          <div style="font-size:12px;color:var(--t2);margin-bottom:6px">${r.desc}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px">${r.tags.map(t=>`<span class="badge ${t==='free'?'bg':t.startsWith('week')?'bb':'ba'}">${t}</span>`).join('')}</div>
+          <a href="${r.url}" target="_blank" style="font-size:11px;color:var(--purple2)">Open resource →</a>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderMonth(){
+  document.getElementById('month-list').innerHTML=MONTH.map(w=>`
+    <div class="card" style="margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+        <div style="width:28px;height:28px;border-radius:50%;background:${w.color}22;color:${w.color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0">${w.w}</div>
+        <div style="font-size:14px;font-weight:700">${w.title}</div>
+      </div>
+      ${w.items.map(i=>`<div style="display:flex;gap:7px;font-size:12px;color:var(--t2);margin-bottom:4px;line-height:1.5"><span style="color:${w.color};flex-shrink:0">→</span>${i}</div>`).join('')}
+    </div>`).join('');
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────
+const TITLES={today:'Dashboard',schedule:'Schedule',ai:'AI assistant',idea:'Idea lab',diary:'My diary',income:'Income tracker',expense:'Expense tracker',progress:'My progress',resources:'Resources',month:'4-week plan'};
+
+// ── CUSTOM INCOME STREAMS (user-added) ────────────────────────────────────
+let customStreams = ld('jv2_custom_streams', []);
+// e.g. {id, name, target, color}
+
+// ── IDEA LAB ──────────────────────────────────────────────────────────────
+let incomeTarget = ld('jv2_inc_target', 15000);
+
+function ideaQuick(txt){ document.getElementById('idea-in').value=txt; submitIdea(); }
+
+function addIdeaMsg(text, role){
+  const el = document.getElementById('idea-msgs');
+  if(!el) return;
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if(role==='ai') d.innerHTML = `<div class="ai-lbl">Idea Lab</div>${text.replace(/\n/g,'<br>')}`;
+  else d.textContent = text;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function submitIdea(){
+  const inp = document.getElementById('idea-in');
+  const raw = inp.value.trim();
+  if(!raw) return;
+  inp.value = '';
+  addIdeaMsg(raw, 'user');
+  setTimeout(() => analyseAndApply(raw), 400);
+}
+
+function analyseAndApply(idea){
+  const l = idea.toLowerCase();
+
+  // ── ADD TASK ──────────────────────────────────────────────────────────
+  if((l.includes('add') || l.includes('new')) && (l.includes('task') || l.includes('slot') || l.includes('session') || l.includes('block'))){
+    // Try to extract time
+    const timeMatch = idea.match(/(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm|–|-|to)\s*(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)?/i)
+                   || idea.match(/at\s*(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)?/i);
+    // Extract title — words after "for" or "called" or "named"
+    const titleMatch = idea.match(/(?:for|called|named|about|:)\s+([a-zA-Z0-9 &\/\-]+?)(?:\s+at|\s+from|\s+in|\.|$)/i)
+                    || idea.match(/task\s+(?:for\s+)?([a-zA-Z0-9 &\/\-]+?)(?:\s+at|\s+from|\.|$)/i);
+    const title = titleMatch ? titleMatch[1].trim() : null;
+    const groupMatch = l.includes('morning') ? 'morning' : l.includes('afternoon') || l.includes('lunch') ? 'afternoon' : 'evening';
+
+    // Decide feasibility
+    if(!title){
+      addIdeaMsg(`I can add a task for you! But I need a bit more detail 🤔\n\nTell me:\n1. What is the task? (e.g. "read a book", "practice Hindi")\n2. What time? (e.g. "at 8:30pm")\n\nExample: "Add a task for Hindi practice at 8:30pm"`, 'ai');
+      return;
+    }
+
+    // Check for conflicts
+    let timeStr = '8:00–8:30';
+    if(timeMatch){
+      const rawT = timeMatch[1].replace('.',':');
+      const rawE = timeMatch[2] ? timeMatch[2].replace('.',':') : null;
+      let [h,m] = rawT.split(':').map(Number);
+      if(l.includes('pm') && h < 12) h += 12;
+      if(l.includes('am') && h === 12) h = 0;
+      const endH = rawE ? (() => { let [eh,em]=(rawE+':0').split(':').map(Number); if(l.includes('pm')&&eh<12)eh+=12; return eh+':'+String(em||0).padStart(2,'0'); })() : `${h}:${String((m||0)+30).padStart(2,'0')}`;
+      timeStr = `${h}:${String(m||0).padStart(2,'0')}–${endH}`;
+    } else if(l.includes('morning')) timeStr = '7:00–7:30';
+    else if(l.includes('lunch')) timeStr = '12:30–1:00';
+    else if(l.includes('evening') || l.includes('night')) timeStr = '8:00–8:30';
+
+    const conflict = tasks.find(t => {
+      const ns = ps(timeStr), ne = pe(timeStr);
+      return ps(t.t) < ne && pe(t.t) > ns;
+    });
+
+    const newTask = {
+      id: 'idea_' + Date.now(),
+      g: groupMatch,
+      t: timeStr,
+      title: title.charAt(0).toUpperCase() + title.slice(1),
+      desc: 'Added via Idea Lab',
+      tags: l.includes('earn')||l.includes('tutor')||l.includes('money') ? ['earn'] : ['learn'],
+      type: l.includes('earn')||l.includes('tutor') ? 'earn' : 'learn'
+    };
+
+    if(conflict){
+      addIdeaMsg(`Good idea — but there is a conflict! ⚠️\n\n"${newTask.title}" at ${timeStr} overlaps with "${conflict.title}" (${conflict.t}).\n\nShould I:\n1. Add it anyway (tasks can overlap)\n2. Place it right after "${conflict.title}" ends instead\n\nSay "add anyway" or "add after" to continue.`, 'ai');
+      // Store pending
+      window._pendingTask = newTask;
+      window._pendingConflict = conflict;
+      return;
+    }
+
+    tasks.push(newTask);
+    tasks.sort((a,b) => ps(a.t)-ps(b.t));
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Done! I added a new task:\n\n📌 "${newTask.title}"\n🕐 Time: ${timeStr}\n📂 Group: ${groupMatch}\n\nIt's now in your Dashboard and Schedule. You can see it immediately! 🎉`, 'ai');
+    toast('Task added: ' + newTask.title);
+    return;
+  }
+
+  // ── HANDLE CONFLICT REPLIES ───────────────────────────────────────────
+  if(window._pendingTask && (l.includes('add anyway') || l.includes('anyway'))){
+    tasks.push(window._pendingTask);
+    tasks.sort((a,b)=>ps(a.t)-ps(b.t));
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Added "${window._pendingTask.title}" at ${window._pendingTask.t}. Check your Dashboard!`, 'ai');
+    window._pendingTask = null; window._pendingConflict = null; toast('Task added!');
+    return;
+  }
+  if(window._pendingTask && (l.includes('add after') || l.includes('after'))){
+    const conflict = window._pendingConflict;
+    const endTime = pe(conflict.t);
+    const newStart = `${Math.floor(endTime/60)}:${String(endTime%60).padStart(2,'0')}`;
+    const newEnd = `${Math.floor((endTime+30)/60)}:${String((endTime+30)%60).padStart(2,'0')}`;
+    window._pendingTask.t = `${newStart}–${newEnd}`;
+    tasks.push(window._pendingTask);
+    tasks.sort((a,b)=>ps(a.t)-ps(b.t));
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Added "${window._pendingTask.title}" at ${window._pendingTask.t} — right after "${conflict.title}". Check your Dashboard!`, 'ai');
+    window._pendingTask = null; window._pendingConflict = null; toast('Task added!');
+    return;
+  }
+
+  // ── REMOVE TASK ───────────────────────────────────────────────────────
+  if((l.includes('remove') || l.includes('delete') || l.includes('cancel')) && (l.includes('task') || l.includes('session') || l.includes('slot'))){
+    // Find matching task by keyword
+    const keywords = idea.replace(/remove|delete|cancel|task|the|a|my/gi,'').trim().toLowerCase().split(/\s+/).filter(w=>w.length>2);
+    const match = tasks.find(t => keywords.some(kw => t.title.toLowerCase().includes(kw) || t.desc.toLowerCase().includes(kw)));
+
+    if(!match){
+      const list = tasks.map((t,i)=>`${i+1}. ${t.title} (${t.t})`).join('\n');
+      addIdeaMsg(`I could not find that exact task 🤔 Here are all your tasks:\n\n${list}\n\nSay the number or name of the task to remove. E.g. "remove task 4" or "delete the lunch study task".`, 'ai');
+      return;
+    }
+
+    // Safety check — don't remove fixed routines without confirmation
+    if(match.type === 'fixed'){
+      addIdeaMsg(`⚠️ "${match.title}" is a fixed routine task (${match.t}). Removing routines like meditation, cricket, or sleep can hurt your performance.\n\nAre you sure? Say "yes remove it" to confirm, or tell me a different task.`, 'ai');
+      window._pendingRemove = match.id;
+      return;
+    }
+
+    tasks = tasks.filter(t => t.id !== match.id);
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Removed "${match.title}" (${match.t}) from your schedule.\n\nYour day now has a free slot at that time. Want to add something else there? Just tell me!`, 'ai');
+    toast('Task removed: ' + match.title);
+    return;
+  }
+
+  // ── CONFIRM REMOVE ────────────────────────────────────────────────────
+  if(window._pendingRemove && (l.includes('yes') || l.includes('confirm') || l.includes('remove it'))){
+    const id = window._pendingRemove;
+    const match = tasks.find(t=>t.id===id);
+    tasks = tasks.filter(t => t.id !== id);
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Removed "${match ? match.title : 'task'}" from your schedule.`, 'ai');
+    window._pendingRemove = null; toast('Task removed!');
+    return;
+  }
+
+  // ── CHANGE TASK TIME ──────────────────────────────────────────────────
+  if((l.includes('change') || l.includes('move') || l.includes('shift') || l.includes('update')) && (l.includes('time') || l.includes('slot') || l.includes('to '))){
+    const timeMatch = idea.match(/to\s+(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)?\s*[-–to]+\s*(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)?/i)
+                   || idea.match(/(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)?\s*[-–to]+\s*(\d{1,2}[:.]?\d{0,2})\s*(?:am|pm)/i);
+    const keywords = idea.replace(/change|move|shift|update|time|slot|the|to|from|at/gi,'').trim().toLowerCase().split(/\s+/).filter(w=>w.length>2);
+    const match = tasks.find(t => keywords.some(kw=>t.title.toLowerCase().includes(kw)));
+
+    if(!match || !timeMatch){
+      addIdeaMsg(`To change a task time, tell me:\n1. Which task (name or keyword)\n2. New time\n\nExample: "Change tutoring to 7:00pm–7:45pm"`, 'ai');
+      return;
+    }
+    const oldTime = match.t;
+    let [h1,m1] = (timeMatch[1].replace('.',':')+':0').split(':').map(Number);
+    let [h2,m2] = (timeMatch[2].replace('.',':')+':0').split(':').map(Number);
+    if(l.includes('pm') && h1 < 12) h1+=12;
+    if(l.includes('pm') && h2 < 12) h2+=12;
+    match.t = `${h1}:${String(m1).padStart(2,'0')}–${h2}:${String(m2).padStart(2,'0')}`;
+    match.g = h1 < 12 ? 'morning' : h1 < 17 ? 'afternoon' : 'evening';
+    tasks.sort((a,b)=>ps(a.t)-ps(b.t));
+    saveAll(); renderTasks(); renderSchedule();
+    addIdeaMsg(`✅ Done! Changed "${match.title}"\nOld time: ${oldTime}\nNew time: ${match.t}\n\nUpdated in Dashboard and Schedule! ✨`, 'ai');
+    toast('Task time updated!');
+    return;
+  }
+
+  // ── ADD INCOME STREAM ─────────────────────────────────────────────────
+  if((l.includes('add') || l.includes('new')) && (l.includes('income') || l.includes('stream') || l.includes('earn') || l.includes('money from'))){
+    const nameMatch = idea.match(/(?:stream|income|earning|called|named|for|from)\s+([a-zA-Z0-9 &\/\-]+?)(?:\s+with|\s+target|\s+goal|\.|$)/i)
+                   || idea.match(/add\s+([a-zA-Z0-9 &\/\-]+?)\s+(?:as|to)\s+income/i);
+    const targetMatch = idea.match(/(?:target|goal|earn)\s+(?:of\s+)?(?:rs\.?|₹)?\s*(\d+)/i);
+    const name = nameMatch ? nameMatch[1].trim() : null;
+    const target = targetMatch ? parseInt(targetMatch[1]) : 2000;
+
+    if(!name){
+      addIdeaMsg(`I can add a new income stream! Just tell me:\n1. What is it called? (e.g. "Video editing", "Logo design")\n2. Monthly target? (e.g. ₹3000)\n\nExample: "Add video editing as an income stream with target 3000"`, 'ai');
+      return;
+    }
+
+    // Check if already exists
+    const alreadyExists = customStreams.some(s=>s.name.toLowerCase()===name.toLowerCase());
+    if(alreadyExists){
+      addIdeaMsg(`You already have "${name}" as an income stream! It's in your Income tracker. Want to change its target instead?`, 'ai');
+      return;
+    }
+
+    const colors = ['var(--purple2)','var(--pink)','var(--blue)','var(--amber)','var(--green)'];
+    const stream = {id:'cs_'+Date.now(), name: name.charAt(0).toUpperCase()+name.slice(1), target, color: colors[customStreams.length % colors.length]};
+    customStreams.push(stream);
+    sv('jv2_custom_streams', customStreams);
+
+    // Add to income source dropdown
+    const sel = document.getElementById('inc-src');
+    if(sel){
+      const opt = document.createElement('option');
+      opt.value = stream.name;
+      opt.textContent = stream.name;
+      sel.appendChild(opt);
+    }
+
+    addIdeaMsg(`✅ Added new income stream!\n\n💰 "${stream.name}"\n🎯 Monthly target: ₹${target.toLocaleString('en-IN')}\n\nGo to Income tracker to start logging earnings from this! You can also add a daily task for it — just ask me.`, 'ai');
+    toast('Income stream added: ' + stream.name);
+    return;
+  }
+
+  // ── CHANGE INCOME TARGET ──────────────────────────────────────────────
+  if((l.includes('change') || l.includes('update') || l.includes('increase') || l.includes('raise') || l.includes('set')) && (l.includes('target') || l.includes('goal')) && l.includes('income')){
+    const numMatch = idea.match(/(\d{4,6})/);
+    if(!numMatch){
+      addIdeaMsg(`What should the new target be? Tell me the amount in rupees.\n\nExample: "Change income target to 25000"`, 'ai');
+      return;
+    }
+    const newTarget = parseInt(numMatch[1]);
+    const old = incomeTarget;
+    incomeTarget = newTarget;
+    sv('jv2_inc_target', incomeTarget);
+    addIdeaMsg(`✅ Income target updated!\n\nOld target: ₹${old.toLocaleString('en-IN')}\nNew target: ₹${newTarget.toLocaleString('en-IN')}\n\n${newTarget > old ? '📈 Ambitious! I like it. Keep working your income streams.' : '👍 Good adjustment. Consistent progress is what matters.'}\n\nGo to Income tracker to see the updated progress bar!`, 'ai');
+    toast('Income target updated to ₹' + newTarget.toLocaleString('en-IN'));
+    return;
+  }
+
+  // ── ADD RESOURCE ──────────────────────────────────────────────────────
+  if((l.includes('add') || l.includes('new')) && (l.includes('resource') || l.includes('course') || l.includes('youtube') || l.includes('website') || l.includes('channel') || l.includes('link'))){
+    const nameMatch = idea.match(/(?:resource|course|channel|called|named|:)\s+([a-zA-Z0-9 &\/\-\.]+?)(?:\s+for|\s+at|\s+url|\.|$)/i)
+                   || idea.match(/add\s+([a-zA-Z0-9 &\/\-\.]+?)\s+(?:for|to|as)\s+(?:resource|learning)/i);
+    const urlMatch = idea.match(/(https?:\/\/[^\s]+)/i);
+    const descMatch = idea.match(/(?:for|about)\s+([a-zA-Z0-9 &\/\-\s]+?)(?:\.|$)/i);
+    const name = nameMatch ? nameMatch[1].trim() : null;
+
+    if(!name){
+      addIdeaMsg(`I can add a learning resource! Tell me:\n1. Name of the resource or channel\n2. What it's for\n3. URL (optional)\n\nExample: "Add Traversy Media YouTube channel for web development"`, 'ai');
+      return;
+    }
+
+    const newRes = {
+      ic: l.includes('youtube') ? '▶️' : l.includes('book') ? '📖' : l.includes('course') ? '🎓' : '🔗',
+      name: name.charAt(0).toUpperCase()+name.slice(1),
+      desc: descMatch ? descMatch[1].trim() : 'Added from Idea Lab',
+      url: urlMatch ? urlMatch[1] : 'https://google.com/search?q='+encodeURIComponent(name),
+      tags: ['free','custom']
+    };
+    RESOURCES.push(newRes);
+    renderResources();
+    addIdeaMsg(`✅ Added new resource!\n\n📚 "${newRes.name}"\n${newRes.desc}\n\nGo to Resources to find it. Tap "Open resource" to visit it anytime!`, 'ai');
+    toast('Resource added: ' + newRes.name);
+    return;
+  }
+
+  // ── LIST ALL TASKS ────────────────────────────────────────────────────
+  if(l.includes('show') && (l.includes('all task') || l.includes('my task') || l.includes('schedule'))){
+    const list = tasks.map((t,i)=>`${i+1}. ${t.title} — ${t.t} [${t.g}]`).join('\n');
+    addIdeaMsg(`Here are all your ${tasks.length} tasks:\n\n${list}\n\nTell me the number or name to remove, change the time, or ask to add a new one!`, 'ai');
+    return;
+  }
+
+  // ── FALLBACK: not understood ──────────────────────────────────────────
+  addIdeaMsg(`Hmm, I am not sure how to apply that yet 🤔\n\nHere is what I can do:\n→ Add a new task (say "Add a reading task at 8pm")\n→ Remove a task (say "Remove the lunch study task")\n→ Change a task time (say "Move tutoring to 7pm–7:45pm")\n→ Add an income stream (say "Add video editing with target ₹2000")\n→ Change income target (say "Change income target to 20000")\n→ Add a learning resource (say "Add Traversy Media for web dev")\n→ Show all tasks (say "Show all my tasks")\n\nTry being more specific and I will handle it! 💪`, 'ai');
+}
+
+function show(id, sbEl, mobEl){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('v-'+id).classList.add('on');
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.querySelectorAll('.mni').forEach(n=>n.classList.remove('on'));
+  const sbn=document.getElementById('ni-'+id);if(sbn)sbn.classList.add('on');
+  if(sbEl)sbEl.classList.add('on');
+  if(mobEl)mobEl.classList.add('on');
+  document.getElementById('ptitle').textContent=TITLES[id]||id;
+  document.getElementById('psub').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+  closeSB();
+  if(id==='income')renderIncome();
+  if(id==='expense')renderExpense();
+  if(id==='resources')renderResources();
+  if(id==='month')renderMonth();
+  if(id==='progress')renderProgress();
+  if(id==='schedule')renderSchedule();
+  if(id==='diary'){document.getElementById('diary-date').textContent='Today — '+new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});renderDiary();}
+}
+
+function openSB(){document.getElementById('sb').classList.add('open');document.getElementById('ov').classList.add('show')}
+function closeSB(){document.getElementById('sb').classList.remove('open');document.getElementById('ov').classList.remove('show')}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.style.display='block';
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.style.display='none',3200);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────
+document.getElementById('streak-n').textContent=streak;
+document.getElementById('psub').textContent=new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'});
+renderTasks(); updateNow(); renderSchedule(); renderResources(); renderMonth(); renderIncome(); renderExpense(); renderProgress(); renderDiary();
+addMsg("Hey Jeev! I'm your personal AI assistant. Tell me what's going on today — tuition, missed tasks, need motivation, study advice, or anything. I know your schedule and goals. What do you need? 🚀",'ai');
+tick();
+setInterval(tick,15000);
+document.body.addEventListener('click',()=>{try{new(window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
+</script>
+</body>
+</html>
